@@ -3,13 +3,14 @@
 // my API for the snapshots, groups them and sends the page ready.
 import type { Metadata } from "next";
 import CurrencySwitch from "@/components/app/CurrencySwitch";
-import { HistoryByMonth, monthsWithRecords, toRecords } from "@/components/app/History";
+import { HistoryByMonth } from "@/components/app/History";
 import HistoryChart from "@/components/app/HistoryChart";
 import MonthFilter from "@/components/app/MonthFilter";
 import PageHeader from "@/components/app/PageHeader";
 import { card } from "@/components/app/styles";
 import { parseCurrency } from "@/lib/currency-param";
 import { formatMonth, monthOf } from "@/lib/dates";
+import { monthsWithRecords, toRecords } from "@/lib/history";
 import { fetchSnapshots } from "@/lib/server/api-client";
 
 export const metadata: Metadata = { title: "History" };

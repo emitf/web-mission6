@@ -6,37 +6,13 @@
 // Opening a record uses <details>, so it needs no JavaScript.
 import Link from "next/link";
 import { formatMonth, formatShortDate, monthOf } from "@/lib/dates";
+import { monthsWithRecords, toRecords, type HistoryRecord } from "@/lib/history";
 import { formatMoney, toCents } from "@/lib/money";
 import type { Currency } from "@/lib/schemas/common";
 import type { Snapshot } from "@/lib/schemas/snapshot";
 import DeleteSnapshotButton from "@/components/forms/DeleteSnapshotButton";
 import HistoryChart from "./HistoryChart";
 import { card, sectionTitle } from "./styles";
-
-export type HistoryRecord = Snapshot & {
-  cents: number | null; // the total in the chosen currency (null = no rate that day)
-  change: number | null; // compared with the record before it
-};
-
-// Oldest first. The change is worked out on ALL records, so the first day of
-// a month is still compared with the last day of the month before.
-export function toRecords(snapshots: Snapshot[], currency: Currency): HistoryRecord[] {
-  const withCents = snapshots.map((snapshot) => ({
-    ...snapshot,
-    cents: snapshot.totals[currency] === null ? null : toCents(snapshot.totals[currency]),
-  }));
-  return withCents.map((record, index) => {
-    const previous = withCents[index - 1];
-    const change =
-      previous && previous.cents !== null && record.cents !== null ? record.cents - previous.cents : null;
-    return { ...record, change };
-  });
-}
-
-// The months that have records, newest first: ["2026-12", "2026-11"]
-export function monthsWithRecords(records: HistoryRecord[]): string[] {
-  return [...new Set(records.map((record) => monthOf(record.date)))].reverse();
-}
 
 // The dashboard's card: just the chart and a link to the History page
 // (same idea as the accounts card and its "See all")
