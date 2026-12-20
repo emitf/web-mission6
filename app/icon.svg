@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>Clear Count</title>
+  <!-- The stacked logo, tiny: the bar + "c" over "c" (clear / count) -->
+  <rect width="48" height="48" rx="12" fill="#6D5BD0"/>
+  <rect x="10" y="9" width="5" height="30" rx="2.5" fill="#FFFFFF"/>
+  <path d="M33.5 12.6a7 7 0 1 0 0 8.8" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M33.5 26.6a7 7 0 1 0 0 8.8" fill="none" stroke="#D9D3FB" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

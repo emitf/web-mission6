@@ -1,0 +1,139 @@
+/* ==========================================================
+   Clear Count · design system
+   The same tokens as the M5 landing page, now shared by the
+   landing page AND the app. Tailwind v4, CSS-first: there is
+   no tailwind.config.js.
+   ========================================================== */
+
+@import "tailwindcss";
+
+/* Dark mode follows a .dark class on <html> (set by the theme toggle and by
+   the little script in app/layout.js before the page paints). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The fonts come from next/font (app/layout.js), which puts them in the CSS
+   variables --font-inter and --font-bricolage. `inline` makes Tailwind use the
+   variable itself instead of copying its value. */
+@theme inline {
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@theme {
+  /* Remove Tailwind's default colours: only the Clear Count palette exists,
+     so colours stay consistent across the whole app. */
+  --color-*: initial;
+  --color-white: #ffffff;
+
+  /* Brand blue: buttons, links, focus rings, glows.
+     brand-600 is the main shade: white text on it is 6.2:1. */
+  --color-brand-50: #eff5ff;
+  --color-brand-100: #dce8fe;
+  --color-brand-200: #c0d6fd;
+  --color-brand-300: #93b8fb;
+  --color-brand-400: #5f92f6;
+  --color-brand-500: #3567e4;
+  --color-brand-600: #2457d6;
+  --color-brand-700: #1e45ae;
+  --color-brand-800: #1e3c8c;
+  --color-brand-900: #1d356f;
+  --color-brand-950: #141f42;
+
+  /* Ink: cool neutrals for text, borders and dark backgrounds */
+  --color-ink-50: #f6f7f9;
+  --color-ink-100: #eceef2;
+  --color-ink-200: #dcdfe5;
+  --color-ink-300: #c2c7d0;
+  --color-ink-400: #9ca3af;
+  --color-ink-500: #6b7280;
+  --color-ink-600: #4b5260;
+  --color-ink-700: #353a45;
+  --color-ink-800: #23272f;
+  --color-ink-900: #171a20;
+  --color-ink-950: #0f1115;
+
+  /* Mist: soft light-blue tints for tiles and icons */
+  --color-mist-100: #eaf4fd;
+  --color-mist-400: #6aaef0;
+  --color-mist-600: #2f80d1;
+  --color-mist-700: #24609f;
+
+  /* Colours with meaning, only where money goes up or down */
+  --color-gain-50: #ecfdf3;
+  --color-gain-100: #d1fae0;
+  --color-gain-400: #4ade80;
+  --color-gain-600: #16a34a;
+  --color-gain-700: #15803d;
+
+  --color-loss-50: #fef2f2;
+  --color-loss-100: #fee2e2;
+  --color-loss-400: #f87171;
+  --color-loss-700: #b91c1c;
+
+  /* A bigger step for the hero headline */
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 1.05;
+
+  /* Shape */
+  --radius-card: 1.25rem;
+  --radius-tile: 1rem;
+
+  /* Shadows tinted with the brand blue instead of plain grey */
+  --shadow-soft: 0 1px 2px rgb(20 31 66 / 0.06), 0 4px 16px rgb(20 31 66 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(20 31 66 / 0.08), 0 16px 40px rgb(20 31 66 / 0.14);
+  --shadow-glow: 0 0 1.5rem rgb(53 103 228 / 0.45);
+  --shadow-glow-lg: 0 0 3rem rgb(53 103 228 / 0.35);
+
+  /* Page width: max-w-page */
+  --container-page: 72rem;
+
+  /* Entrance animation (M5 bonus): animate-fade-up and animate-fade-up-late */
+  --animate-fade-up: fade-up 0.7s ease-out both;
+  --animate-fade-up-late: fade-up 0.7s 0.25s ease-out both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    --aurora-strength: 28%;
+  }
+  html.dark {
+    color-scheme: dark;
+    --aurora-strength: 42%;
+  }
+
+  body {
+    @apply bg-white font-sans text-ink-900 antialiased dark:bg-ink-950 dark:text-ink-100;
+  }
+
+  /* Hide the default triangle of <details> in Safari (the FAQ uses its own icon) */
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+}
+
+/* Aurora: soft blurred patches of brand blue, mist blue and gain green,
+   made only with background gradients. Works like any utility: bg-aurora */
+@utility bg-aurora {
+  background-image:
+    radial-gradient(circle 32rem at 12% 15%, color-mix(in oklab, var(--color-brand-500) var(--aurora-strength), transparent), transparent),
+    radial-gradient(circle 24rem at 88% 55%, color-mix(in oklab, var(--color-gain-400) calc(var(--aurora-strength) * 0.6), transparent), transparent),
+    radial-gradient(circle 26rem at 70% 5%, color-mix(in oklab, var(--color-mist-400) calc(var(--aurora-strength) * 0.8), transparent), transparent);
+}
