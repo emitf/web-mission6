@@ -5,6 +5,7 @@
 // the buttons on each row (IouActions) are client components.
 // "Show paid" uses the browser's own <details>, so it opens and closes with
 // no JavaScript at all (M4 needed useState for it).
+import Link from "next/link";
 import { daysBetween, formatShortDate, today } from "@/lib/dates";
 import { formatMoney, toCents } from "@/lib/money";
 import type { Iou } from "@/lib/schemas/iou";
@@ -21,7 +22,12 @@ export default function IouList({ open, settled }: { open: Iou[]; settled: Iou[]
         <h2 id="ious-title" className={sectionTitle}>
           IOUs
         </h2>
-        <AddIouButton />
+        <div className="flex items-center gap-4">
+          <Link href="/friends" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
+            By friend
+          </Link>
+          <AddIouButton />
+        </div>
       </div>
 
       {byDueDate.length === 0 ? (
@@ -51,7 +57,9 @@ export default function IouList({ open, settled }: { open: Iou[]; settled: Iou[]
   );
 }
 
-function IouRow({ iou }: { iou: Iou }) {
+// Also used by the Friends page, which already shows the person's name on top,
+// so there showPerson={false} shows what the IOU was for instead
+export function IouRow({ iou, showPerson = true }: { iou: Iou; showPerson?: boolean }) {
   const owedToMe = iou.direction === "owedToMe";
   const cents = toCents(iou.amount);
   const daysLate = daysBetween(iou.dueDate, today());
@@ -60,10 +68,12 @@ function IouRow({ iou }: { iou: Iou }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
       <div className="min-w-0">
-        <p className="font-semibold text-ink-950 dark:text-white">{iou.person}</p>
+        <p className="font-semibold text-ink-950 dark:text-white">
+          {showPerson ? iou.person : iou.note || (owedToMe ? "Owes me" : "I owe")}
+        </p>
         <p className="text-sm text-ink-600 dark:text-ink-300">
           {owedToMe ? "Owes me" : "I owe"}
-          {iou.note ? ` · ${iou.note}` : ""}
+          {showPerson && iou.note ? ` · ${iou.note}` : ""}
           {iou.settled ? (
             ` · paid ${iou.settledAt ? formatShortDate(iou.settledAt) : ""}`
           ) : overdue ? (

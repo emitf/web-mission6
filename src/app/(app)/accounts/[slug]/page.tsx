@@ -8,6 +8,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import HistoryChart from "@/components/app/HistoryChart";
 import PageHeader from "@/components/app/PageHeader";
 import { EditAccountButton } from "@/components/forms/AccountButtons";
 import { card, sectionTitle } from "@/components/app/styles";
@@ -90,36 +91,44 @@ export default async function AccountPage({ params }: PageProps<"/accounts/[slug
         {rows.length === 0 ? (
           <p className="mt-2 text-ink-600 dark:text-ink-300">No history yet.</p>
         ) : (
-          <table className="mt-3 w-full text-left tabular-nums">
-            <thead className="text-sm text-ink-500 dark:text-ink-400">
-              <tr>
-                <th scope="col" className="py-2 font-medium">Date</th>
-                <th scope="col" className="py-2 text-right font-medium">Balance</th>
-                <th scope="col" className="py-2 text-right font-medium">Change</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink-100 dark:divide-ink-800">
-              {rows.map((row) => (
-                <tr key={row.date}>
-                  <td className="py-2.5 text-ink-700 dark:text-ink-200">{formatShortDate(row.date)}</td>
-                  <td className="py-2.5 text-right font-semibold text-ink-950 dark:text-white">
-                    {formatMoney(toCents(row.balance), account.currency)}
-                  </td>
-                  <td
-                    className={`py-2.5 text-right text-sm ${
-                      row.change === null || row.change === 0
-                        ? "text-ink-500 dark:text-ink-400"
-                        : row.change > 0
-                          ? "text-gain-700 dark:text-gain-400"
-                          : "text-loss-700 dark:text-loss-400"
-                    }`}
-                  >
-                    {row.change === null ? "—" : formatMoney(row.change, account.currency, { sign: true })}
-                  </td>
+          <>
+            {/* The same chart as the dashboard, with this account's balance, in its own currency */}
+            <HistoryChart
+              points={history.map((point) => ({ date: point.date, cents: toCents(point.balance) }))}
+              currency={account.currency}
+              label={account.name}
+            />
+            <table className="mt-3 w-full text-left tabular-nums">
+              <thead className="text-sm text-ink-500 dark:text-ink-400">
+                <tr>
+                  <th scope="col" className="py-2 font-medium">Date</th>
+                  <th scope="col" className="py-2 text-right font-medium">Balance</th>
+                  <th scope="col" className="py-2 text-right font-medium">Change</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-ink-100 dark:divide-ink-800">
+                {rows.map((row) => (
+                  <tr key={row.date}>
+                    <td className="py-2.5 text-ink-700 dark:text-ink-200">{formatShortDate(row.date)}</td>
+                    <td className="py-2.5 text-right font-semibold text-ink-950 dark:text-white">
+                      {formatMoney(toCents(row.balance), account.currency)}
+                    </td>
+                    <td
+                      className={`py-2.5 text-right text-sm ${
+                        row.change === null || row.change === 0
+                          ? "text-ink-500 dark:text-ink-400"
+                          : row.change > 0
+                            ? "text-gain-700 dark:text-gain-400"
+                            : "text-loss-700 dark:text-loss-400"
+                      }`}
+                    >
+                      {row.change === null ? "—" : formatMoney(row.change, account.currency, { sign: true })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         )}
       </section>
     </div>

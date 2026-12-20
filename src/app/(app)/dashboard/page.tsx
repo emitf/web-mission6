@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AccountList from "@/components/app/AccountList";
 import CurrencySwitch from "@/components/app/CurrencySwitch";
+import History from "@/components/app/History";
 import IouList from "@/components/app/IouList";
 import IouTiles from "@/components/app/IouTiles";
 import { AddAccountButton, UpdateBalancesButton } from "@/components/forms/AccountButtons";
@@ -15,6 +16,7 @@ import PageHeader from "@/components/app/PageHeader";
 import TotalCard from "@/components/app/TotalCard";
 import { card, sectionTitle } from "@/components/app/styles";
 import { parseCurrency } from "@/lib/currency-param";
+import { listSnapshots } from "@/lib/server/store";
 import { getMoneySummary } from "@/lib/server/summary";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -26,7 +28,8 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const { currency } = await searchParams;
   const displayCurrency = parseCurrency(currency);
-  const summary = await getMoneySummary(displayCurrency);
+  // Both at the same time, not one after the other
+  const [summary, snapshots] = await Promise.all([getMoneySummary(displayCurrency), listSnapshots()]);
 
   return (
     <div className="space-y-6">
@@ -76,6 +79,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       </section>
 
       <IouList open={summary.openIous} settled={summary.settledIous} />
+
+      <History snapshots={snapshots} currency={displayCurrency} />
     </div>
   );
 }
