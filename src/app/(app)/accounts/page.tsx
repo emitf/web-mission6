@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import AccountList from "@/components/app/AccountList";
 import CurrencySwitch from "@/components/app/CurrencySwitch";
+import { AddAccountButton } from "@/components/forms/AccountButtons";
 import PageHeader from "@/components/app/PageHeader";
 import { card, sectionTitle } from "@/components/app/styles";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/constants";
@@ -30,7 +31,12 @@ export default async function AccountsPage({ searchParams }: PageProps<"/account
       <PageHeader
         eyebrow="Accounts"
         title="All your accounts"
-        action={<CurrencySwitch current={displayCurrency} basePath="/accounts" />}
+        action={
+          <div className="flex flex-wrap items-center gap-3">
+            <CurrencySwitch current={displayCurrency} basePath="/accounts" />
+            <AddAccountButton variant="primary" />
+          </div>
+        }
       >
         Open one to see its balance over time.
       </PageHeader>

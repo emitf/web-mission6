@@ -3,6 +3,7 @@
 // It gives every app page the same shell: a sidebar on desktop and a top
 // bar + bottom tab bar on mobile. It's nested inside the root layout.
 import AppNav from "@/components/app/AppNav";
+import QueryProvider from "@/components/forms/QueryProvider";
 import Logo from "@/components/ui/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
@@ -26,7 +27,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       {/* pb-24: room for the mobile tab bar so it never covers the content */}
       <main id="main" className="min-w-0 px-5 pt-8 pb-24 md:px-8 lg:px-12 lg:pt-12 lg:pb-12">
-        <div className="mx-auto max-w-5xl">{children}</div>
+        {/* The forms use TanStack Query, which needs this provider around them.
+            The pages passed in as children are still Server Components. */}
+        <QueryProvider>
+          <div className="mx-auto max-w-5xl">{children}</div>
+        </QueryProvider>
       </main>
     </div>
   );

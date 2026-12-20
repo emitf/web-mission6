@@ -25,6 +25,7 @@ export type AccountWithTotals = Account & {
 export async function getMoneySummary(displayCurrency: Currency) {
   const [accounts, ious] = await Promise.all([listAccounts(), listIous()]);
   const openIous = ious.filter((iou) => !iou.settled);
+  const settledIous = ious.filter((iou) => iou.settled);
 
   // Only ask for a rate if some money is in the other currency (like M4)
   const foreign = otherCurrency(displayCurrency);
@@ -67,6 +68,7 @@ export async function getMoneySummary(displayCurrency: Currency) {
     displayCurrency,
     accounts: accountsWithTotals,
     openIous,
+    settledIous,
     total,
     owedToMe,
     iOwe,

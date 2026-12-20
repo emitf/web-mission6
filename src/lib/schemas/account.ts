@@ -2,7 +2,7 @@
 // Like M4, Clear Count is "balance-first": you don't log transactions, you
 // just say how much is in each account right now.
 import { z } from "zod";
-import { balanceSchema, currencySchema, type Currency } from "./common";
+import { balanceSchema, currencySchema, formNumber, onlyNeeds, type Currency } from "./common";
 
 export const ACCOUNT_TYPES = ["bank", "savings", "cash"] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
@@ -60,6 +60,27 @@ export type AccountPatch = z.infer<typeof accountPatchSchema>;
 export function breaksCashRule(account: { type: AccountType; balance: number }) {
   return !noNegativeCash(account);
 }
+
+// ---------- The forms (same rules, plus typing "12,50" with a comma) ----------
+
+// Add account
+export const accountFormSchema = z
+  .object({ name: nameSchema, type: typeSchema, currency: currencySchema, balance: formNumber(balanceSchema) })
+  .refine(noNegativeCash, { ...noNegativeCashError, ...onlyNeeds("type", "balance") });
+
+// Edit account (the currency can't change)
+export const accountEditFormSchema = z
+  .object({ name: nameSchema, type: typeSchema, balance: formNumber(balanceSchema) })
+  .refine(noNegativeCash, { ...noNegativeCashError, ...onlyNeeds("type", "balance") });
+
+// The "Update balances" panel: one row per account, with its type for the cash rule
+export const balancesFormSchema = z.object({
+  accounts: z.array(
+    z
+      .object({ id: z.string(), type: typeSchema, balance: formNumber(balanceSchema) })
+      .refine(noNegativeCash, { ...noNegativeCashError, ...onlyNeeds("type", "balance") }),
+  ),
+});
 
 // ---------- What the API sends back ----------
 // (The balance history isn't stored in the account: it's in the snapshots.)

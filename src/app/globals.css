@@ -88,8 +88,12 @@
   --container-page: 72rem;
 
   /* Entrance animation (M5 bonus): animate-fade-up and animate-fade-up-late */
-  --animate-fade-up: fade-up 0.7s ease-out both;
-  --animate-fade-up-late: fade-up 0.7s 0.25s ease-out both;
+  /* "backwards", not "both": after the animation the element goes back to
+     having NO transform. If it kept the last frame (translateY(0)), that
+     transform, even though it's zero, would make position: fixed children
+     (like the "Account added" message) stick to the element, not the screen. */
+  --animate-fade-up: fade-up 0.7s ease-out backwards;
+  --animate-fade-up-late: fade-up 0.7s 0.25s ease-out backwards;
 
   @keyframes fade-up {
     from {

@@ -8,7 +8,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AccountList from "@/components/app/AccountList";
 import CurrencySwitch from "@/components/app/CurrencySwitch";
+import IouList from "@/components/app/IouList";
 import IouTiles from "@/components/app/IouTiles";
+import { AddAccountButton, UpdateBalancesButton } from "@/components/forms/AccountButtons";
 import PageHeader from "@/components/app/PageHeader";
 import TotalCard from "@/components/app/TotalCard";
 import { card, sectionTitle } from "@/components/app/styles";
@@ -31,7 +33,23 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
       <PageHeader
         eyebrow="Dashboard"
         title="Your money, all in one place"
-        action={<CurrencySwitch current={displayCurrency} basePath="/dashboard" />}
+        action={
+          <div className="flex flex-wrap items-center gap-3">
+            <CurrencySwitch current={displayCurrency} basePath="/dashboard" />
+            {/* The main action of a balance-first app: copy today's numbers in.
+                Only plain data goes to this client component. */}
+            <UpdateBalancesButton
+              accounts={summary.accounts.map(({ id, slug, name, type, currency, balance }) => ({
+                id,
+                slug,
+                name,
+                type,
+                currency,
+                balance,
+              }))}
+            />
+          </div>
+        }
       />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
@@ -44,15 +62,20 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
           <h2 id="accounts-title" className={sectionTitle}>
             Your accounts
           </h2>
-          <Link
-            href={`/accounts?currency=${displayCurrency}`}
-            className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
-          >
-            See all
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href={`/accounts?currency=${displayCurrency}`}
+              className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
+            >
+              See all
+            </Link>
+            <AddAccountButton />
+          </div>
         </div>
         <AccountList accounts={summary.accounts} displayCurrency={displayCurrency} />
       </section>
+
+      <IouList open={summary.openIous} settled={summary.settledIous} />
     </div>
   );
 }

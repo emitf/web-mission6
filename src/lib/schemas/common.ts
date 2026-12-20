@@ -35,3 +35,46 @@ export const isoDateSchema = z.iso.date({ error: "Enter a valid date (YYYY-MM-DD
 export const pastDateSchema = isoDateSchema.refine((date) => date <= today(), {
   error: "The date can't be in the future",
 });
+
+// ---------- Only for forms (from M4) ----------
+
+// Forms accept Spanish numbers. JavaScript only understands "1607.65", so:
+//   "12,50"    → "12.50"
+//   "1.607,65" → "1607.65"  (if there's a comma, the dots are thousands)
+//   "2.450"    → "2450"     (dot + exactly 3 digits = thousands: money never
+//                            has 3 decimals, so this can't be a decimal point)
+//   "12.50"    → "12.50"    (otherwise a dot is a normal decimal point)
+export function toDotDecimal(text: string): string {
+  const value = text.trim();
+  if (value.includes(",")) return value.replaceAll(".", "").replace(",", ".");
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(value)) return value.replaceAll(".", "");
+  return value;
+}
+
+// HTML inputs always give text, so this turns what you typed into a number
+// before the normal rule checks it. An empty box becomes undefined (not 0,
+// which is what Number("") gives), so you see "Enter a number".
+// Only in forms: the API must always receive real numbers.
+export function formNumber<T extends z.ZodType>(schema: T) {
+  return z.preprocess(
+    (value) =>
+      typeof value === "string" ? (value.trim() === "" ? undefined : Number(toDotDecimal(value))) : value,
+    schema,
+  );
+}
+
+// Cents → the text a form box starts with, Spanish style: 4750 → "47,50"
+export function centsToInput(cents: number): string {
+  return (cents / 100).toFixed(2).replace(".", ",");
+}
+
+// By default Zod skips the cross-field rules (.refine) while ANY field still has
+// an error, so an empty form would show "Enter a number" but not the other
+// problems until that was fixed. With `when`, a rule runs as soon as the fields
+// IT uses are fine: submitting an empty form shows every error at once.
+export function onlyNeeds(...fields: string[]) {
+  return {
+    when: (payload: { issues: { path?: PropertyKey[] }[] }) =>
+      payload.issues.every((issue) => !fields.includes(String(issue.path?.[0]))),
+  };
+}

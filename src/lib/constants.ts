@@ -17,3 +17,11 @@ export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
 
 // After two weeks without checking, an account's balance is probably out of date
 export const STALE_AFTER_DAYS = 14;
+
+export const IOU_DIRECTION_LABELS = {
+  owedToMe: "They owe me",
+  iOwe: "I owe them",
+} as const;
+
+// A new IOU is due two weeks after the day it's lent, unless you change it
+export const DEFAULT_DUE_IN_DAYS = 14;

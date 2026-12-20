@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import PageHeader from "@/components/app/PageHeader";
+import { EditAccountButton } from "@/components/forms/AccountButtons";
 import { card, sectionTitle } from "@/components/app/styles";
 import Icon from "@/components/ui/Icon";
 import { ACCOUNT_TYPE_LABELS, STALE_AFTER_DAYS } from "@/lib/constants";
@@ -51,7 +52,21 @@ export default async function AccountPage({ params }: PageProps<"/accounts/[slug
         All accounts
       </Link>
 
-      <PageHeader eyebrow={`${ACCOUNT_TYPE_LABELS[account.type]} · ${account.currency}`} title={account.name} />
+      <PageHeader
+        eyebrow={`${ACCOUNT_TYPE_LABELS[account.type]} · ${account.currency}`}
+        title={account.name}
+        action={
+          <EditAccountButton
+            account={{
+              slug: account.slug,
+              name: account.name,
+              type: account.type,
+              currency: account.currency,
+              balance: account.balance,
+            }}
+          />
+        }
+      />
 
       <section className={card} aria-labelledby="balance-title">
         <h2 id="balance-title" className="text-sm font-medium text-ink-600 dark:text-ink-300">

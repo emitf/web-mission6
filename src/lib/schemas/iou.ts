@@ -1,6 +1,13 @@
 // IOUs: money a friend owes me, or money I owe a friend (from M4).
 import { z } from "zod";
-import { amountSchema, currencySchema, isoDateSchema, pastDateSchema, type Currency } from "./common";
+import {
+  amountSchema,
+  currencySchema,
+  formNumber,
+  isoDateSchema,
+  onlyNeeds,
+  pastDateSchema,
+} from "./common";
 
 export const IOU_DIRECTIONS = ["owedToMe", "iOwe"] as const;
 export type IouDirection = (typeof IOU_DIRECTIONS)[number];
@@ -30,6 +37,11 @@ const dueAfterLentError = {
 // ---------- POST /api/ious ----------
 export const iouInputSchema = z.object(iouFields).refine(dueAfterLent, dueAfterLentError);
 export type IouInput = z.infer<typeof iouInputSchema>;
+
+// The IOU form (adding and editing): the same rules, plus "12,50" with a comma
+export const iouFormSchema = z
+  .object({ ...iouFields, amount: formNumber(amountSchema) })
+  .refine(dueAfterLent, { ...dueAfterLentError, ...onlyNeeds("dateLent", "dueDate") });
 
 // ---------- PATCH /api/ious/[id] ----------
 // Change any field, and/or mark it as paid ({ "settled": true }) or not paid.
