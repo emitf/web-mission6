@@ -5,7 +5,7 @@
 import Footer from "@/components/marketing/Footer";
 import SiteHeader from "@/components/marketing/SiteHeader";
 
-export default function MarketingLayout({ children }) {
+export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <SiteHeader />

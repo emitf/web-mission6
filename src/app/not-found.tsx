@@ -1,11 +1,12 @@
 // The 404 page for any URL that doesn't exist (/something-random).
 // Later, /accounts/[slug] will call notFound() for an account that doesn't
 // exist and show its own, more specific version of this.
+import type { Metadata } from "next";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import Logo from "@/components/ui/Logo";
 
-export const metadata = { title: "Page not found" };
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (

@@ -10,8 +10,9 @@ import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import { iconButton } from "@/components/ui/styles";
+import type { NavLink } from "./links";
 
-export default function MobileMenu({ links }) {
+export default function MobileMenu({ links }: { links: NavLink[] }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -20,7 +21,7 @@ export default function MobileMenu({ links }) {
   useEffect(() => {
     if (!open) return;
 
-    const onKeyDown = (event) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
     const wide = window.matchMedia("(min-width: 48rem)");

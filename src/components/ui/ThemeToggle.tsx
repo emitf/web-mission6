@@ -3,7 +3,7 @@
 // which only exist in the browser.
 //
 // Light / dark switch. Unlike M5's useTheme hook, there's no React state:
-// the .dark class on <html> (set before paint by the script in app/layout.js)
+// the .dark class on <html> (set before paint by the script in app/layout.tsx)
 // IS the state. Both icons are rendered and CSS shows the right one
 // (dark:hidden / dark:block), so the server and the browser render exactly
 // the same HTML and there's no hydration mismatch or icon flicker.

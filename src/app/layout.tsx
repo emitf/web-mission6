@@ -1,7 +1,8 @@
 // Root layout: the <html> and <body> every page shares.
 // Each half of the site adds its own layout on top of this one:
-//   app/(marketing)/layout.js → the landing page (header + footer)
-//   app/(app)/layout.js       → the app itself (sidebar)
+//   app/(marketing)/layout.tsx → the landing page (header + footer)
+//   app/(app)/layout.tsx       → the app itself (sidebar)
+import type { Metadata } from "next";
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -10,7 +11,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
 
-export const metadata = {
+export const metadata: Metadata = {
   title: {
     default: "Clear Count · Know what you actually have",
     // Pages set their own title and it fills the %s: "Dashboard · Clear Count"
@@ -25,7 +26,7 @@ export const metadata = {
 // in the M5 index.html, adapted to Next.js.)
 const themeScript = `(function(){try{var s=localStorage.getItem("theme");var d=s?s==="dark":matchMedia("(prefers-color-scheme: dark)").matches;document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
 
-export default function RootLayout({ children }) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: the script above may add the "dark" class
     // before React loads, and that difference is on purpose.

@@ -46,7 +46,16 @@ const paths = {
   ),
 };
 
-export default function Icon({ name, className = "size-5" }) {
+// The icon names come from the keys of `paths`, so a typo like name="walet"
+// is caught by TypeScript instead of silently drawing nothing.
+export type IconName = keyof typeof paths;
+
+type IconProps = {
+  name: IconName;
+  className?: string;
+};
+
+export default function Icon({ name, className = "size-5" }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"

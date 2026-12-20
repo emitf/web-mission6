@@ -7,7 +7,7 @@ Clear Count is my money app from M4, with its landing page from M5, now rebuilt 
 
 ## How to run it
 
-You need Node.js 22 or newer.
+You need Node.js 20 or newer.
 
     npm install
     npm run dev

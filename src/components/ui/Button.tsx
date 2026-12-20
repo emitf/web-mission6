@@ -25,26 +25,40 @@ const sizes = {
   lg: "px-6 py-3.5",
 };
 
+type ButtonProps = {
+  href?: string;
+  variant?: keyof typeof variants;
+  size?: keyof typeof sizes;
+  className?: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+  // Only for real buttons (without href)
+  type?: "button" | "submit";
+  disabled?: boolean;
+};
+
 export default function Button({
   href,
   variant = "primary",
   size = "lg",
   className = "",
   children,
-  ...props
-}) {
+  onClick,
+  type = "button",
+  disabled,
+}: ButtonProps) {
   const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
 
   if (href) {
     return (
-      <Link href={href} className={classes} {...props}>
+      <Link href={href} className={classes} onClick={onClick}>
         {children}
       </Link>
     );
   }
 
   return (
-    <button type="button" className={classes} {...props}>
+    <button type={type} className={classes} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );

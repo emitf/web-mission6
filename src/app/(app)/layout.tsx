@@ -2,13 +2,11 @@
 // (app) is a route group, like (marketing): it doesn't change the URL.
 // It gives every app page the same shell: a sidebar on desktop and a top
 // bar + bottom tab bar on mobile. It's nested inside the root layout.
-import { Suspense } from "react";
 import AppNav from "@/components/app/AppNav";
-import NavList from "@/components/app/NavList";
 import Logo from "@/components/ui/Logo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 
-export default function AppLayout({ children }) {
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-ink-50 lg:grid lg:grid-cols-[16rem_1fr] dark:bg-ink-950">
       {/* Desktop: sidebar. Mobile: a top bar (logo + theme) and a bottom tab bar */}
@@ -22,13 +20,8 @@ export default function AppLayout({ children }) {
           <ThemeToggle />
         </div>
 
-        {/* On mobile the nav becomes a tab bar fixed to the bottom (see NavList).
-            Suspense: on pages like /accounts/[slug] the URL isn't known until
-            someone visits it, so AppNav (which reads the URL) waits. Meanwhile
-            the same links are shown, just without the highlight. */}
-        <Suspense fallback={<NavList />}>
-          <AppNav />
-        </Suspense>
+        {/* On mobile the nav becomes a tab bar fixed to the bottom (see AppNav) */}
+        <AppNav />
       </aside>
 
       {/* pb-24: room for the mobile tab bar so it never covers the content */}

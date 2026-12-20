@@ -8,7 +8,7 @@
 @import "tailwindcss";
 
 /* Dark mode follows a .dark class on <html> (set by the theme toggle and by
-   the little script in app/layout.js before the page paints). */
+   the little script in app/layout.tsx before the page paints). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* The fonts come from next/font (app/layout.js), which puts them in the CSS

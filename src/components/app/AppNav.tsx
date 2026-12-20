@@ -1,19 +1,26 @@
-// The app's navigation links. Just markup: which one is highlighted comes in
-// as a prop (`activeHref`), so this same list can be rendered by the server
-// (with nothing highlighted, as a fallback) and by AppNav in the browser.
+"use client";
+// 'use client': it needs usePathname() to know which page you're on, and
+// that hook only works in client components. It's a small leaf: just the
+// list of links. The sidebar around it (logo, layout) stays on the server.
 //
 // Desktop (lg): a vertical list in the sidebar.
 // Mobile: a tab bar fixed to the bottom of the screen, easy to reach with a thumb.
 import Link from "next/link";
-import Icon from "@/components/ui/Icon";
+import { usePathname } from "next/navigation";
+import Icon, { type IconName } from "@/components/ui/Icon";
 
-export const navItems = [
+const navItems: { href: string; label: string; icon: IconName }[] = [
   { href: "/dashboard", label: "Dashboard", icon: "home" },
   { href: "/accounts", label: "Accounts", icon: "wallet" },
   { href: "/friends", label: "Friends", icon: "users" },
 ];
 
-export default function NavList({ activeHref = null }) {
+export default function AppNav() {
+  const pathname = usePathname();
+
+  // "/accounts/main-bank" still highlights "Accounts", because it starts with "/accounts/"
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
   return (
     <nav
       aria-label="App"
@@ -21,7 +28,7 @@ export default function NavList({ activeHref = null }) {
     >
       <ul className="flex justify-around lg:flex-col lg:gap-1">
         {navItems.map((item) => {
-          const active = item.href === activeHref;
+          const active = isActive(item.href);
           return (
             <li key={item.href} className="flex-1 lg:flex-none">
               <Link

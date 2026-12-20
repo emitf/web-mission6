@@ -6,12 +6,20 @@
 //   md (768px):    2 columns, the big card takes the full width
 //   xl (1280px):   3 columns in two even rows: the big card (2 columns)
 //                  next to one card, then three cards underneath
-import Icon from "@/components/ui/Icon";
+import Icon, { type IconName } from "@/components/ui/Icon";
 import SectionHeading from "./SectionHeading";
 
 // One card. `group` lets the inside react when the card is hovered
 // (group-hover:), e.g. the icon tile glows.
-function FeatureCard({ icon, title, text, className = "", children }) {
+type FeatureCardProps = {
+  icon: IconName;
+  title: string;
+  text: string;
+  className?: string;
+  children: React.ReactNode; // the little visual at the bottom of the card
+};
+
+function FeatureCard({ icon, title, text, className = "", children }: FeatureCardProps) {
   return (
     <article
       className={`group flex flex-col rounded-card border border-white/70 bg-white/60 p-6 shadow-soft backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-glow motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-8 dark:border-white/10 dark:bg-white/5 dark:shadow-none dark:hover:border-brand-400/50 dark:hover:shadow-glow ${className}`}

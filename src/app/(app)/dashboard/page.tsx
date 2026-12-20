@@ -1,7 +1,9 @@
 // "/dashboard" — the main screen of the app.
 // For now it only shows the page header inside the app layout. The total,
 // the accounts and the IOUs arrive in the next stages, once the API exists.
-export const metadata = { title: "Dashboard" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default function DashboardPage() {
   return (

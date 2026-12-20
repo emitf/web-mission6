@@ -3,10 +3,10 @@
 // Layout: Flexbox, because it's a single line of equal steps.
 // Mobile: a column, with a vertical line on the left like a timeline.
 // From md (768px): a row of three, and the line moves to the top.
-import Icon from "@/components/ui/Icon";
+import Icon, { type IconName } from "@/components/ui/Icon";
 import SectionHeading from "./SectionHeading";
 
-const steps = [
+const steps: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "wallet",
     title: "Add your accounts",
