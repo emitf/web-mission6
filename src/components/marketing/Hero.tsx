@@ -15,7 +15,7 @@ const accounts = [
 
 const points = [
   "Just your balances, no transactions",
-  "Any currency, real rates",
+  "Euros and dollars, real rates",
   "IOUs with friends",
 ];
 
@@ -42,7 +42,6 @@ function AppMockup() {
             €
           </span>
           <span className="px-2.5 py-1 text-ink-600 dark:text-ink-400">$</span>
-          <span className="px-2.5 py-1 text-ink-600 dark:text-ink-400">£</span>
         </div>
       </div>
 
@@ -123,7 +122,7 @@ export default function Hero() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-xl text-lg text-ink-600 lg:mx-0 dark:text-ink-300">
-            Your banks, your savings and the cash in your wallet, in any currency, plus what you
+            Your banks, your savings and the cash in your wallet, in euros or dollars, plus what you
             owe friends and what they owe you. All in one total. Just update your balances whenever you check.
           </p>
 

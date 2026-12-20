@@ -113,12 +113,12 @@ export default function Features() {
 
           <FeatureCard
             icon="swap"
-            title="Any currency"
-            text="Keep each account in its own currency and see your total in whichever one you like, with real exchange rates."
+            title="Euros and dollars"
+            text="Keep each account in euros or dollars and see your total in either one, with the European Central Bank's real exchange rate."
           >
-            <p className="font-display text-2xl font-bold tabular-nums">€1 =</p>
+            <p className="font-display text-2xl font-bold tabular-nums">Today’s rate</p>
             <ul className="mt-2 flex flex-wrap gap-2 text-sm font-semibold tabular-nums">
-              {["$1.0796", "£0.8412", "¥168.40", "CHF 0.9381"].map((rate) => (
+              {["1 € = 1,0704 $", "1 $ = 0,9342 €"].map((rate) => (
                 <li
                   key={rate}
                   className="rounded-full bg-brand-50 px-3 py-1 text-brand-700 dark:bg-brand-400/15 dark:text-brand-200"
@@ -132,7 +132,7 @@ export default function Features() {
           <FeatureCard
             icon="users"
             title="IOUs with friends"
-            text="Money friends owe you and money you owe them. When it's paid, pick the account and it updates."
+            text="Money friends owe you and money you owe them. When it's paid, mark it as paid."
           >
             <ul className="space-y-2 text-sm tabular-nums">
               <li className="flex justify-between gap-4 rounded-tile bg-gain-50 px-3 py-2 text-gain-700 dark:bg-gain-400/15 dark:text-gain-100">
@@ -156,13 +156,13 @@ export default function Features() {
 
           <FeatureCard
             icon="shield"
-            title="Broken data never counts"
-            text="If something looks wrong, it goes to a review box instead of silently changing your total."
+            title="Wrong data never gets saved"
+            text="Every balance and IOU is checked before it's saved, so a typo can't quietly change your total."
           >
             <div className="rounded-tile border border-loss-100 bg-loss-50 p-3 text-sm dark:border-loss-400/30 dark:bg-loss-400/10">
-              <p className="font-semibold text-loss-700 dark:text-loss-400">Needs review</p>
+              <p className="font-semibold text-loss-700 dark:text-loss-400">Not saved</p>
               <p className="mt-1 text-ink-600 dark:text-ink-300">
-                “Old piggy bank”: the balance isn’t a number.
+                “Wallet (euros)”: cash can’t be negative.
               </p>
             </div>
           </FeatureCard>

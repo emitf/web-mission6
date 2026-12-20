@@ -10,7 +10,7 @@ const steps: { icon: IconName; title: string; text: string }[] = [
   {
     icon: "wallet",
     title: "Add your accounts",
-    text: "Banks, savings and cash, in any currency. Just the name and how much is in it now.",
+    text: "Banks, savings and cash, in euros or dollars. Just the name and how much is in it now.",
   },
   {
     icon: "refresh",

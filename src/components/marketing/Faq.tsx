@@ -17,15 +17,15 @@ const questions = [
   },
   {
     q: "Which currencies does it support?",
-    a: "Any of them. Each account keeps its own currency, and you can see your total in whichever one you prefer, using real exchange rates.",
+    a: "Euros and dollars. Each account is in one of them, and you can see your total in either, using the European Central Bank's exchange rate.",
   },
   {
     q: "How do IOUs work?",
-    a: "Add money a friend owes you, or money you owe them. When it's paid, choose which account the money went into (or came out of) and that balance updates by itself. Clicked by mistake? You can undo it.",
+    a: "Add money a friend owes you, or money you owe them. When it's paid, mark it as paid. Clicked by mistake? You can mark it as not paid again.",
   },
   {
-    q: "What happens if some data looks wrong?",
-    a: "It doesn't get counted. It goes to a \"Needs review\" box that tells you what's wrong, so you can fix it or delete it, and your total stays right.",
+    q: "What happens if I type something wrong?",
+    a: "It isn't saved. Every balance and IOU is checked first, and the form tells you what's wrong under the field, like \"Cash can't be negative\" or \"Use at most 2 decimals\". So your total stays right.",
   },
 ];
 

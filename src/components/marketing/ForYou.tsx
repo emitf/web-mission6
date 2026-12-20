@@ -12,7 +12,7 @@ const reasons = [
   },
   {
     title: "You use more than one currency",
-    text: "Accounts in euros, dollars or pounds, all added up in the one you choose.",
+    text: "Accounts in euros and dollars, all added up in the one you choose.",
   },
   {
     title: "Friends owe you money, or you owe them",
