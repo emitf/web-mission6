@@ -98,15 +98,6 @@ export async function listSnapshots(): Promise<Snapshot[]> {
   return structuredClone(db.snapshots); // oldest first
 }
 
-// One account's balance over time, taken from the snapshots (oldest first).
-// Only the days the account appears in: before it existed it isn't in them.
-export async function getAccountHistory(accountId: string): Promise<{ date: string; balance: number }[]> {
-  return db.snapshots.flatMap((snapshot) => {
-    const entry = snapshot.accounts.find((account) => account.accountId === accountId);
-    return entry ? [{ date: snapshot.date, balance: entry.balance }] : [];
-  });
-}
-
 // Like M4's History: you can delete a record you don't want in the chart
 export async function deleteSnapshot(id: string): Promise<boolean> {
   const index = db.snapshots.findIndex((s) => s.id === id);

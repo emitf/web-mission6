@@ -16,23 +16,24 @@ import Icon from "@/components/ui/Icon";
 import { ACCOUNT_TYPE_LABELS, STALE_AFTER_DAYS } from "@/lib/constants";
 import { daysAgoText, daysBetween, formatShortDate, today } from "@/lib/dates";
 import { formatMoney, toCents } from "@/lib/money";
-import { getAccount, getAccountHistory } from "@/lib/server/store";
+import { accountHistory } from "@/lib/history";
+import { fetchAccount, fetchSnapshots } from "@/lib/server/api-client";
 
 export const dynamic = "force-dynamic";
 
 // The browser tab says the account's name: "Main bank · Clear Count"
 export async function generateMetadata({ params }: PageProps<"/accounts/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const account = await getAccount(slug);
+  const account = await fetchAccount(slug);
   return { title: account?.name ?? "Account not found" };
 }
 
 export default async function AccountPage({ params }: PageProps<"/accounts/[slug]">) {
   const { slug } = await params;
-  const account = await getAccount(slug);
+  const account = await fetchAccount(slug);
   if (!account) notFound(); // stops here: nothing below runs
 
-  const history = await getAccountHistory(account.id);
+  const history = accountHistory(await fetchSnapshots(), account.id);
   const daysSinceUpdate = daysBetween(account.updatedAt, today());
 
   // Newest first, each with the change since the record before it

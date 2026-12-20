@@ -1,6 +1,6 @@
 // "/history": how my total changed over time, grouped by month, with a filter
-// to see only one month (?month=2026-12). A Server Component: the server reads
-// the snapshots, groups them and sends the page ready.
+// to see only one month (?month=2026-12). A Server Component: the server asks
+// my API for the snapshots, groups them and sends the page ready.
 import type { Metadata } from "next";
 import CurrencySwitch from "@/components/app/CurrencySwitch";
 import { HistoryByMonth, monthsWithRecords, toRecords } from "@/components/app/History";
@@ -10,7 +10,7 @@ import PageHeader from "@/components/app/PageHeader";
 import { card } from "@/components/app/styles";
 import { parseCurrency } from "@/lib/currency-param";
 import { formatMonth, monthOf } from "@/lib/dates";
-import { listSnapshots } from "@/lib/server/store";
+import { fetchSnapshots } from "@/lib/server/api-client";
 
 export const metadata: Metadata = { title: "History" };
 
@@ -20,7 +20,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
   const { currency, month } = await searchParams;
   const displayCurrency = parseCurrency(currency);
 
-  const records = toRecords(await listSnapshots(), displayCurrency);
+  const records = toRecords(await fetchSnapshots(), displayCurrency);
   const months = monthsWithRecords(records);
 
   // A month that isn't in the history (or a typo like ?month=abc) shows everything

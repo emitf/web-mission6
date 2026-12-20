@@ -4,7 +4,8 @@
 // This is M4's useMoneySummary hook, moved to the server. In M4 the browser
 // asked for the accounts, the IOUs and the rate (three requests) and added
 // them up. Now the server does it before sending the page, so the HTML
-// already arrives with the numbers in it.
+// already arrives with the numbers in it. It still asks my own API for the
+// accounts and the IOUs (see api-client.ts for why).
 import "server-only";
 import { daysBetween, today } from "@/lib/dates";
 import { STALE_AFTER_DAYS } from "@/lib/constants";
@@ -13,7 +14,7 @@ import type { Account } from "@/lib/schemas/account";
 import type { Currency } from "@/lib/schemas/common";
 import type { IouDirection } from "@/lib/schemas/iou";
 import { getUsdToEur } from "./rates";
-import { listAccounts, listIous } from "./store";
+import { fetchAccounts, fetchIous } from "./api-client";
 
 export type AccountWithTotals = Account & {
   cents: number; // the balance in its own currency
@@ -23,7 +24,7 @@ export type AccountWithTotals = Account & {
 };
 
 export async function getMoneySummary(displayCurrency: Currency) {
-  const [accounts, ious] = await Promise.all([listAccounts(), listIous()]);
+  const [accounts, ious] = await Promise.all([fetchAccounts(), fetchIous()]);
   const openIous = ious.filter((iou) => !iou.settled);
   const settledIous = ious.filter((iou) => iou.settled);
 

@@ -16,7 +16,7 @@ import PageHeader from "@/components/app/PageHeader";
 import TotalCard from "@/components/app/TotalCard";
 import { card, sectionTitle } from "@/components/app/styles";
 import { parseCurrency } from "@/lib/currency-param";
-import { listSnapshots } from "@/lib/server/store";
+import { fetchSnapshots } from "@/lib/server/api-client";
 import { getMoneySummary } from "@/lib/server/summary";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -29,7 +29,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
   const { currency } = await searchParams;
   const displayCurrency = parseCurrency(currency);
   // Both at the same time, not one after the other
-  const [summary, snapshots] = await Promise.all([getMoneySummary(displayCurrency), listSnapshots()]);
+  const [summary, snapshots] = await Promise.all([getMoneySummary(displayCurrency), fetchSnapshots()]);
 
   return (
     <div className="space-y-6">

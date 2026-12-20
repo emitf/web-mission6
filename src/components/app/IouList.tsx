@@ -58,7 +58,7 @@ export default function IouList({ open, settled }: { open: Iou[]; settled: Iou[]
 }
 
 // Also used by the Friends page, which already shows the person's name on top,
-// so there showPerson={false} shows what the IOU was for instead
+// so there showPerson={false} shows what the IOU was for (its note) instead
 export function IouRow({ iou, showPerson = true }: { iou: Iou; showPerson?: boolean }) {
   const owedToMe = iou.direction === "owedToMe";
   const cents = toCents(iou.amount);
@@ -69,7 +69,8 @@ export function IouRow({ iou, showPerson = true }: { iou: Iou; showPerson?: bool
     <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
       <div className="min-w-0">
         <p className="font-semibold text-ink-950 dark:text-white">
-          {showPerson ? iou.person : iou.note || (owedToMe ? "Owes me" : "I owe")}
+          {/* With no note, the day it was lent tells IOUs with the same person apart */}
+          {showPerson ? iou.person : iou.note || `Lent ${formatShortDate(iou.dateLent)}`}
         </p>
         <p className="text-sm text-ink-600 dark:text-ink-300">
           {owedToMe ? "Owes me" : "I owe"}
