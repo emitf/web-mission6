@@ -1,20 +1,58 @@
-// "/dashboard" — the main screen of the app.
-// For now it only shows the page header inside the app layout. The total,
-// the accounts and the IOUs arrive in the next stages, once the API exists.
+// "/dashboard": the main screen of the app.
+//
+// A Server Component: it reads the data on the server (no useEffect, no
+// loading spinner in the browser) and sends HTML that already has the numbers.
+// It reads the store directly instead of calling my own /api: it's already on
+// the server, so an HTTP request to itself would only add a detour.
 import type { Metadata } from "next";
+import Link from "next/link";
+import AccountList from "@/components/app/AccountList";
+import CurrencySwitch from "@/components/app/CurrencySwitch";
+import IouTiles from "@/components/app/IouTiles";
+import PageHeader from "@/components/app/PageHeader";
+import TotalCard from "@/components/app/TotalCard";
+import { card, sectionTitle } from "@/components/app/styles";
+import { parseCurrency } from "@/lib/currency-param";
+import { getMoneySummary } from "@/lib/server/summary";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
-export default function DashboardPage() {
+// The data changes whenever I update a balance, so this page is made on every
+// request, never once at build time.
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
+  const { currency } = await searchParams;
+  const displayCurrency = parseCurrency(currency);
+  const summary = await getMoneySummary(displayCurrency);
+
   return (
-    <header className="animate-fade-up motion-reduce:animate-none">
-      <p className="text-sm font-medium text-brand-700 dark:text-brand-300">Dashboard</p>
-      <h1 className="mt-1 text-3xl font-extrabold text-ink-950 md:text-4xl dark:text-white">
-        Your money, all in one place
-      </h1>
-      <p className="mt-2 max-w-xl text-ink-600 dark:text-ink-300">
-        Your total, your accounts and who owes who will show up here.
-      </p>
-    </header>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Dashboard"
+        title="Your money, all in one place"
+        action={<CurrencySwitch current={displayCurrency} basePath="/dashboard" />}
+      />
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
+        <TotalCard summary={summary} />
+        <IouTiles summary={summary} />
+      </div>
+
+      <section className={card} aria-labelledby="accounts-title">
+        <div className="mb-2 flex items-center justify-between gap-4">
+          <h2 id="accounts-title" className={sectionTitle}>
+            Your accounts
+          </h2>
+          <Link
+            href={`/accounts?currency=${displayCurrency}`}
+            className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300"
+          >
+            See all
+          </Link>
+        </div>
+        <AccountList accounts={summary.accounts} displayCurrency={displayCurrency} />
+      </section>
+    </div>
   );
 }

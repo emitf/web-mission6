@@ -24,3 +24,15 @@ export function addDays(isoDate: string, days: number): string {
 export function daysBetween(from: string, to: string): number {
   return Math.round((localDate(to).getTime() - localDate(from).getTime()) / 86_400_000);
 }
+
+// "2026-11-03" → "3 Nov" (read as a local date, not UTC)
+export function formatShortDate(isoDate: string): string {
+  return localDate(isoDate).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+// "today", "yesterday", "12 days ago"
+export function daysAgoText(days: number): string {
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  return `${days} days ago`;
+}
