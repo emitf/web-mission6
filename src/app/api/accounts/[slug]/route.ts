@@ -4,7 +4,7 @@
 //            400 invalid data, 404 doesn't exist, 409 name already used
 //   DELETE → 204 (no content), 404 if it doesn't exist
 import { NextResponse } from "next/server";
-import { accountPatchSchema, breaksCashRule } from "@/lib/schemas/account";
+import { NOT_NEGATIVE_MESSAGE, accountPatchSchema, breaksNegativeRule } from "@/lib/schemas/account";
 import { jsonError, parseBody } from "@/lib/server/http";
 import { deleteAccount, getAccount, updateAccount } from "@/lib/server/store";
 
@@ -35,10 +35,10 @@ export async function PATCH(request: Request, { params }: Context) {
   const parsed = await parseBody(request, accountPatchSchema);
   if (!parsed.ok) return parsed.response;
 
-  // The cash rule is checked on the account as it WILL be after the change:
-  // e.g. turning a bank account at -20 € into "cash" isn't allowed either.
-  if (breaksCashRule({ ...current, ...parsed.data })) {
-    return jsonError(400, "Cash can't be negative", { balance: ["Cash can't be negative"] });
+  // The rule is checked on the account as it WILL be after the change:
+  // e.g. turning a bank account at -20 € into "savings" isn't allowed either.
+  if (breaksNegativeRule({ ...current, ...parsed.data })) {
+    return jsonError(400, NOT_NEGATIVE_MESSAGE, { balance: [NOT_NEGATIVE_MESSAGE] });
   }
 
   const result = await updateAccount(slug, parsed.data);

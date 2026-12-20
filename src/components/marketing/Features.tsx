@@ -162,7 +162,7 @@ export default function Features() {
             <div className="rounded-tile border border-loss-100 bg-loss-50 p-3 text-sm dark:border-loss-400/30 dark:bg-loss-400/10">
               <p className="font-semibold text-loss-700 dark:text-loss-400">Not saved</p>
               <p className="mt-1 text-ink-600 dark:text-ink-300">
-                “Wallet (euros)”: cash can’t be negative.
+                “Wallet (euros)”: only bank accounts can be negative.
               </p>
             </div>
           </FeatureCard>

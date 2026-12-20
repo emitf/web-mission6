@@ -9,7 +9,7 @@ export function jsonError(status: number, error: string, fields?: Record<string,
   return NextResponse.json(fields ? { error, fields } : { error }, { status });
 }
 
-// 400 with what's wrong in each field, e.g. { balance: ["Cash can't be negative"] }
+// 400 with what's wrong in each field, e.g. { balance: ["Only bank accounts can be negative"] }
 export function invalidData(error: z.ZodError) {
   const { formErrors, fieldErrors } = z.flattenError(error);
   const fields = fieldErrors as Record<string, string[]>;

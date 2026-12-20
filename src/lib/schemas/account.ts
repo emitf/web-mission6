@@ -15,10 +15,12 @@ const nameSchema = z
 
 const typeSchema = z.enum(ACCOUNT_TYPES, { error: "Choose bank, savings or cash" });
 
-// A wallet can't hold less than nothing (a bank account can be overdrawn)
-const noNegativeCash = (account: { type: AccountType; balance: number }) =>
-  !(account.type === "cash" && account.balance < 0);
-const noNegativeCashError = { error: "Cash can't be negative", path: ["balance"] };
+// Only a bank account can be overdrawn (go below 0). A wallet can't hold less
+// than nothing, and a savings account can't be overdrawn either.
+export const NOT_NEGATIVE_MESSAGE = "Only bank accounts can be negative";
+const noNegativeBalance = (account: { type: AccountType; balance: number }) =>
+  account.type === "bank" || account.balance >= 0;
+const noNegativeBalanceError = { error: NOT_NEGATIVE_MESSAGE, path: ["balance"] };
 
 // ---------- What you send to create an account (POST /api/accounts) ----------
 export const accountInputSchema = z
@@ -28,7 +30,7 @@ export const accountInputSchema = z
     currency: currencySchema,
     balance: balanceSchema,
   })
-  .refine(noNegativeCash, noNegativeCashError);
+  .refine(noNegativeBalance, noNegativeBalanceError);
 
 export type AccountInput = z.infer<typeof accountInputSchema>;
 
@@ -55,10 +57,10 @@ export const accountPatchSchema = z
 
 export type AccountPatch = z.infer<typeof accountPatchSchema>;
 
-// The cash rule needs the account AFTER the change (the patch might change only
+// The rule needs the account AFTER the change (the patch might change only
 // the type, or only the balance), so the Route Handler checks the merged result.
-export function breaksCashRule(account: { type: AccountType; balance: number }) {
-  return !noNegativeCash(account);
+export function breaksNegativeRule(account: { type: AccountType; balance: number }) {
+  return !noNegativeBalance(account);
 }
 
 // ---------- The forms (same rules, plus typing "12,50" with a comma) ----------
@@ -66,19 +68,19 @@ export function breaksCashRule(account: { type: AccountType; balance: number }) 
 // Add account
 export const accountFormSchema = z
   .object({ name: nameSchema, type: typeSchema, currency: currencySchema, balance: formNumber(balanceSchema) })
-  .refine(noNegativeCash, { ...noNegativeCashError, ...onlyNeeds("type", "balance") });
+  .refine(noNegativeBalance, { ...noNegativeBalanceError, ...onlyNeeds("type", "balance") });
 
 // Edit account (the currency can't change)
 export const accountEditFormSchema = z
   .object({ name: nameSchema, type: typeSchema, balance: formNumber(balanceSchema) })
-  .refine(noNegativeCash, { ...noNegativeCashError, ...onlyNeeds("type", "balance") });
+  .refine(noNegativeBalance, { ...noNegativeBalanceError, ...onlyNeeds("type", "balance") });
 
-// The "Update balances" panel: one row per account, with its type for the cash rule
+// The "Update balances" panel: one row per account, with its type for the negative rule
 export const balancesFormSchema = z.object({
   accounts: z.array(
     z
       .object({ id: z.string(), type: typeSchema, balance: formNumber(balanceSchema) })
-      .refine(noNegativeCash, { ...noNegativeCashError, ...onlyNeeds("type", "balance") }),
+      .refine(noNegativeBalance, { ...noNegativeBalanceError, ...onlyNeeds("type", "balance") }),
   ),
 });
 

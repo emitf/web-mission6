@@ -25,7 +25,7 @@ const questions = [
   },
   {
     q: "What happens if I type something wrong?",
-    a: "It isn't saved. Every balance and IOU is checked first, and the form tells you what's wrong under the field, like \"Cash can't be negative\" or \"Use at most 2 decimals\". So your total stays right.",
+    a: "It isn't saved. Every balance and IOU is checked first, and the form tells you what's wrong under the field, like \"Only bank accounts can be negative\" or \"Use at most 2 decimals\". So your total stays right.",
   },
 ];
 
