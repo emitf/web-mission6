@@ -15,8 +15,12 @@
 // (structuredClone), so code outside can't change the stored data by accident.
 import "server-only";
 import { today } from "@/lib/dates";
+import { fromCents, toCents } from "@/lib/money";
 import type { Account, AccountInput, AccountPatch } from "@/lib/schemas/account";
+import type { Currency } from "@/lib/schemas/common";
 import type { Iou, IouInput, IouPatch } from "@/lib/schemas/iou";
+import type { Snapshot } from "@/lib/schemas/snapshot";
+import { getUsdToEur } from "./rates";
 import { createSeed, type Db } from "./seed";
 
 const globalForDb = globalThis as typeof globalThis & { clearCountDb?: Db };
@@ -53,15 +57,53 @@ function nameTaken(name: string, exceptId?: string) {
   );
 }
 
-// Records today's balance in the history: at most one point per day, so
-// updating twice on the same day replaces that day's point.
-function recordBalance(account: Account, balance: number) {
+// ---------- Snapshots (the history) ----------
+
+// Takes today's "photo" of all my accounts, like M4's useRecordSnapshot.
+// Called after every change that moves the total: a new account, a new
+// balance, or a deleted account.
+// At most one per day: if today's photo already exists, it's replaced with the
+// latest numbers (M4 did a POST the first time and a PATCH after that).
+async function recordSnapshot() {
+  const cents = (currency: Currency) =>
+    db.accounts
+      .filter((account) => account.currency === currency)
+      .reduce((sum, account) => sum + toCents(account.balance), 0);
+  const eur = cents("EUR");
+  const usd = cents("USD");
+
+  // The rate is needed to show the euros in dollars and the dollars in euros,
+  // so it's only skipped when every account is at 0.
+  // If the rate service is down, those totals stay unknown (null) for today.
+  const usdToEur = eur !== 0 || usd !== 0 ? (await getUsdToEur())?.rate : undefined;
+
+  const totals: Snapshot["totals"] = {
+    EUR: usd === 0 ? fromCents(eur) : usdToEur ? fromCents(eur + Math.round(usd * usdToEur)) : null,
+    USD: eur === 0 ? fromCents(usd) : usdToEur ? fromCents(usd + Math.round(eur / usdToEur)) : null,
+  };
+  const accounts = db.accounts.map((account) => ({
+    accountId: account.id,
+    name: account.name,
+    currency: account.currency,
+    balance: account.balance,
+  }));
+
   const date = today();
-  account.balance = balance;
-  account.updatedAt = date;
-  const last = account.history.at(-1);
-  if (last?.date === date) last.balance = balance;
-  else account.history.push({ date, balance });
+  const existing = db.snapshots.find((snapshot) => snapshot.date === date);
+  if (existing) Object.assign(existing, { accounts, totals });
+  else db.snapshots.push({ id: crypto.randomUUID(), date, accounts, totals });
+}
+
+export async function listSnapshots(): Promise<Snapshot[]> {
+  return structuredClone(db.snapshots); // oldest first
+}
+
+// Like M4's History: you can delete a record you don't want in the chart
+export async function deleteSnapshot(id: string): Promise<boolean> {
+  const index = db.snapshots.findIndex((s) => s.id === id);
+  if (index === -1) return false;
+  db.snapshots.splice(index, 1);
+  return true;
 }
 
 // ---------- Accounts ----------
@@ -86,9 +128,9 @@ export async function createAccount(input: AccountInput): Promise<Result<Account
     currency: input.currency,
     balance: input.balance,
     updatedAt: today(),
-    history: [{ date: today(), balance: input.balance }],
   };
   db.accounts.push(account);
+  await recordSnapshot();
   return { ok: true, data: structuredClone(account) };
 }
 
@@ -102,7 +144,11 @@ export async function updateAccount(slug: string, patch: AccountPatch): Promise<
 
   if (patch.name !== undefined) account.name = patch.name;
   if (patch.type !== undefined) account.type = patch.type;
-  if (patch.balance !== undefined) recordBalance(account, patch.balance);
+  if (patch.balance !== undefined) {
+    account.balance = patch.balance;
+    account.updatedAt = today(); // the day you last confirmed the balance
+    await recordSnapshot();
+  }
   return { ok: true, data: structuredClone(account) };
 }
 
@@ -110,6 +156,7 @@ export async function deleteAccount(slug: string): Promise<boolean> {
   const index = db.accounts.findIndex((a) => a.slug === slug);
   if (index === -1) return false;
   db.accounts.splice(index, 1);
+  await recordSnapshot();
   return true;
 }
 

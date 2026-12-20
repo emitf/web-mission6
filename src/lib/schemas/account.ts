@@ -34,7 +34,7 @@ export type AccountInput = z.infer<typeof accountInputSchema>;
 
 // ---------- What you send to change an account (PATCH /api/accounts/[slug]) ----------
 // Every field is optional (you only send what changes), but at least one is needed.
-// The currency can't change: the balance history is in that currency.
+// The currency can't change: the old snapshots have this account's balance in that currency.
 // strictObject rejects unknown fields, so sending { currency: "USD" } is an error
 // instead of being silently ignored.
 export const accountPatchSchema = z
@@ -62,8 +62,7 @@ export function breaksCashRule(account: { type: AccountType; balance: number }) 
 }
 
 // ---------- What the API sends back ----------
-export type BalancePoint = { date: string; balance: number };
-
+// (The balance history isn't stored in the account: it's in the snapshots.)
 export type Account = {
   id: string;
   slug: string; // the readable id used in the URL: /accounts/main-bank
@@ -72,5 +71,4 @@ export type Account = {
   currency: Currency;
   balance: number;
   updatedAt: string; // the last day you confirmed the balance
-  history: BalancePoint[]; // one point per day the balance was updated, oldest first
 };
