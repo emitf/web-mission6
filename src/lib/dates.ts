@@ -36,3 +36,20 @@ export function daysAgoText(days: number): string {
   if (days === 1) return "yesterday";
   return `${days} days ago`;
 }
+
+// "2026-12-20" → "2026-12" (the month a date is in)
+export function monthOf(isoDate: string): string {
+  return isoDate.slice(0, 7);
+}
+
+// "2026-12" → "December 2026"
+export function formatMonth(isoMonth: string): string {
+  const [year, month] = isoMonth.split("-").map(Number);
+  return new Date(year, month - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+}
+
+// "2026-12" → "Dec 2026" (for the month filter)
+export function formatShortMonth(isoMonth: string): string {
+  const [year, month] = isoMonth.split("-").map(Number);
+  return new Date(year, month - 1, 1).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+}

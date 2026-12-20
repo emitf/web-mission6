@@ -11,9 +11,11 @@ import { CURRENCIES, type Currency } from "@/lib/schemas/common";
 export default function CurrencySwitch({
   current,
   basePath,
+  keep = {},
 }: {
   current: Currency;
   basePath: string; // the page the links go to, e.g. "/dashboard"
+  keep?: Record<string, string | undefined>; // other filters to keep, e.g. { month: "2026-12" }
 }) {
   return (
     <nav
@@ -25,7 +27,7 @@ export default function CurrencySwitch({
         return (
           <Link
             key={currency}
-            href={`${basePath}?currency=${currency}`}
+            href={`${basePath}?${new URLSearchParams({ ...cleanParams(keep), currency })}`}
             aria-current={active ? "true" : undefined}
             aria-label={`Show in ${CURRENCY_INFO[currency].name}`}
             scroll={false}
@@ -41,4 +43,9 @@ export default function CurrencySwitch({
       })}
     </nav>
   );
+}
+
+// Leaves out the filters that aren't set
+function cleanParams(params: Record<string, string | undefined>) {
+  return Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => entry[1] !== undefined));
 }

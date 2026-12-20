@@ -12,6 +12,7 @@ import Icon, { type IconName } from "@/components/ui/Icon";
 const navItems: { href: string; label: string; icon: IconName }[] = [
   { href: "/dashboard", label: "Dashboard", icon: "home" },
   { href: "/accounts", label: "Accounts", icon: "wallet" },
+  { href: "/history", label: "History", icon: "chart" },
   { href: "/friends", label: "Friends", icon: "users" },
 ];
 

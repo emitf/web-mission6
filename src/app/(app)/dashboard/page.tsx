@@ -8,7 +8,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AccountList from "@/components/app/AccountList";
 import CurrencySwitch from "@/components/app/CurrencySwitch";
-import History from "@/components/app/History";
+import { HistoryPreview } from "@/components/app/History";
 import IouList from "@/components/app/IouList";
 import IouTiles from "@/components/app/IouTiles";
 import { AddAccountButton, UpdateBalancesButton } from "@/components/forms/AccountButtons";
@@ -80,7 +80,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
 
       <IouList open={summary.openIous} settled={summary.settledIous} />
 
-      <History snapshots={snapshots} currency={displayCurrency} />
+      <HistoryPreview snapshots={snapshots} currency={displayCurrency} />
     </div>
   );
 }

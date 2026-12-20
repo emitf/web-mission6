@@ -27,7 +27,7 @@ export default function HistoryChart({
   if (points.length < 2) {
     return (
       <p className="py-4 text-sm text-ink-600 dark:text-ink-300">
-        The chart starts once there are two days of history. Update your balances another day to see the line.
+        The chart needs at least two days of records to draw a line.
       </p>
     );
   }
