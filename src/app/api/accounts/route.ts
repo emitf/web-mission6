@@ -3,7 +3,7 @@
 //   POST → 201 + the new account (and a Location header with its URL)
 //          400 if the data isn't valid, 409 if the name is already used
 //
-// Used from the app itself: the "Add account" form (stage 4) sends its POST here.
+// Used from the app itself: the "Add account" form sends its POST here.
 import { NextResponse } from "next/server";
 import { accountInputSchema } from "@/lib/schemas/account";
 import { jsonError, parseBody } from "@/lib/server/http";

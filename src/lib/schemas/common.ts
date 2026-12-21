@@ -1,7 +1,7 @@
 // Small building blocks that every other schema reuses (from M4).
 // These schemas are the single source of truth for what valid data is:
 // the Route Handlers use them to check what arrives in a request, and the
-// forms (stage 4) will use the same ones to check what the user types.
+// forms use the same ones to check what the user types.
 import { z } from "zod";
 import { today } from "@/lib/dates";
 

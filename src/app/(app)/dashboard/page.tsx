@@ -2,8 +2,7 @@
 //
 // A Server Component: it reads the data on the server (no useEffect, no
 // loading spinner in the browser) and sends HTML that already has the numbers.
-// It reads the store directly instead of calling my own /api: it's already on
-// the server, so an HTTP request to itself would only add a detour.
+// The data comes from my own API, asked from the server (see api-client.ts for why).
 import type { Metadata } from "next";
 import Link from "next/link";
 import AccountList from "@/components/app/AccountList";
